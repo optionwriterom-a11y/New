@@ -1,0 +1,91 @@
+run:
+  run_id: "Rolling15_HL_Breakout_V2_biweekly"   # Used in Excel filename
+  timezone: "Asia/Kolkata"
+
+  capital_base: 1000000             # Starting capital (₹)
+  multiplier: 300                   # Capital / multiplier per lot
+  compounding: true                 # true = position size grows with profits
+
+  entry_time: "15:15"               # For CMP & signals
+  exit_time: "15:15"
+
+  # Optional date filters (inclusive). If you don't want filters keep them null or remove.
+  start_date: "2019-01-01"                  # e.g. "2015-01-01"
+  end_date: "2025-10-20"                    # e.g. "2025-11-24"
+
+data:
+  # Root folder that contains one subfolder per symbol
+  # e.g. C:\Users\omsan\Desktop\Investing\Historical Data\Stocks\Nifty_Midsmall100\HDFCBANK\HDFCBANK_D.parquet
+  root_dir: "C:\\Users\\omsan\\Desktop\\Investing\\Backtest\\zerodha_historical\\Nifty_Midsmall100"
+
+  # If empty, script auto-discovers symbols = all subfolders under root_dir
+  symbols: []                       # e.g. ["HDFCBANK", "RELIANCE"]
+
+  # How to build file paths from root_dir + symbol
+  path_pattern:
+    daily: "{root}\\{symbol}\\{symbol}_D.parquet"
+    min5:  "{root}\\{symbol}\\{symbol}_5.parquet"
+
+  # Benchmarks for comparison (optional)
+  benchmarks: []
+
+  # Where benchmark daily files live
+  # Example: C:\Users\omsan\Desktop\Investing\Historical Data\Indices\NIFTY_D.parquet
+  benchmark_path_pattern:
+    daily: "C:\\Users\\omsan\\Desktop\\Investing\\Backtest\\Historical Data\\Stocks\\Benchmarks\\{symbol}\\{symbol}_D.parquet"
+
+  # Cache settings (optional)
+  use_cache: true
+  cache_dir: "C:\\Users\\omsan\\Desktop\\Investing\\Backtest\\STP- RTP - V2\\cache"
+
+  # Parallel load (keep true unless debugging)
+  parallel_load: true
+
+strategy:
+  # Max lots per symbol at any time
+  max_lots_per_symbol: 999999
+
+  # Circuit/flat filter: if 15:00–15:15 range <= this % → treat as flat (defer orders)
+  circuit_flat_threshold_pct: 0.05
+
+  # Price sanity filters for 15:15 CMP (to avoid fake NAV cliffs)
+  price_sanity_max_gap_pct: 40.0    # Max allowed gap vs previous close (%)
+  price_sanity_min_price: 0.01      # Reject 0 / negative CMP
+
+  # >>> NEW: Block mode <<<
+  # Options (case-insensitive):
+  #   "biweekly"  → 2 blocks/month  (1–15, 16–end)  [old behaviour]
+  #   "weekly"    → 4 blocks/month  (1–7, 8–14, 15–21, 22–end)
+  #   "monthly"   → 1 block per calendar month
+  #   "quarterly" → 1 block per quarter (Jan–Mar, Apr–Jun, Jul–Sep, Oct–Dec)
+  block_mode: "biweekly"
+
+costs:
+  # Brokerage per side (e.g. 0.0005 = 0.05% per buy and 0.05% per sell)
+  brokerage_pct_per_side: 0.0000
+
+report:
+  # Where to save Excel report + chart
+  output_dir: "C:\\Users\\omsan\\Desktop\\Investing\\Backtest\\STP- RTP - V2\\Reports"
+
+  make_charts: true                  # Save PNG equity curve
+  risk_free_rate: 0.06               # Annual RF for Sharpe/Sortino (e.g. 6% = 0.06)
+
+  # Turn individual sheets ON/OFF
+  excel_sheets:
+    monthly_summary:   true
+    transactions:      true
+    current_positions: true
+    sold:              true
+    stock_analysis:    true
+    action_log:        true
+    capital_usage:     true
+    block_summary:     true
+    pending_signals:   true
+    equity_curve:      true
+    drawdown_curve:    true
+    benchmarks:        true
+
+logging:
+  level: "INFO"      # "DEBUG" for detailed per-day logs
+  seed: null         # e.g. 42 if you ever add randomness
